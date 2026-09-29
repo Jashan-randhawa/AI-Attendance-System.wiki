@@ -1,6 +1,6 @@
 # 🎨 Frontend Architecture & FitTrack Design System
 
-The frontend is built with **React 18**, **Vite 5**, **TypeScript 5**, and **Tailwind CSS**, adhering to the **FitTrack Design Philosophy** and Apple-grade UI standards.
+The frontend is built with **React 18**, **Vite 5**, **TypeScript 5**, and **Tailwind CSS**, adhering to the **FitTrack Design Philosophy**, Apple-grade UI standards, and responsive mobile-first engineering.
 
 ---
 
@@ -34,10 +34,12 @@ To avoid aggressive neon or clinical themes, SmartAttend employs a balanced orga
 
 ---
 
-## 3. Collapsible Rail Navigation Architecture
+## 3. Dual Navigation Architecture
 
-The sidebar (`AppSidebar.tsx`) implements the **FitTrack collapsible rail** pattern:
+To deliver an optimal experience across large desktop monitors, tablets, and handheld smartphones, SmartAttend employs a responsive **Dual Navigation Architecture**:
 
+### Desktop: Collapsible Rail Navigation (`md:` and above)
+The desktop navigation (`AppSidebar.tsx`) implements the **FitTrack collapsible rail** pattern:
 1. **Default Collapsed Rail (`68px`)**:
    - Displays 36x36px icon buttons, traffic light window dots (`#ef4444`, `#f59e0b`, `#10b981`), and active indicator pills (`w-1 rounded-r-full bg-emerald-500`).
    - Native HTML tooltips display on hover.
@@ -50,12 +52,60 @@ The sidebar (`AppSidebar.tsx`) implements the **FitTrack collapsible rail** patt
    - A companion `<div className="hidden md:block shrink-0 pointer-events-none ...">` rail ensures page content never shifts when the floating aside expands.
 5. **Pin Lock Feature**:
    - Pin button (`Pin` / `PinOff`) allows toggling between auto-collapsing hover mode and permanently pinned-open mode, persisted in `localStorage`.
-6. **Mobile Responsive Drawer**:
-   - Viewports `< md` render a fixed topbar with a hamburger button, triggering a backdrop-blurred slide-in drawer.
+
+### Mobile: Sticky Topbar & Bottom Tab Bar (`< md`)
+On viewports under 768px:
+1. **Mobile Sticky Topbar**:
+   - Fixed header with brand mark, active theme toggle (Sun/Moon), and hamburger menu button.
+   - Triggers a full-height slide-in navigation drawer with backdrop blur (`bg-background/80 backdrop-blur-md`).
+2. **Mobile Bottom Tab Bar**:
+   - Fixed bottom tab bar (`fixed bottom-0 left-0 right-0 z-40`) providing thumb-accessible navigation across primary operational views (Scan, Sessions, Directory, Reports).
+   - Automatically handles iOS home indicator safe areas with `pb-safe` / `max(0.5rem, env(safe-area-inset-bottom))`.
+3. **Main Content Viewport Offset**:
+   - Outer container offsets top content by `pt-16` and bottom content by `pb-24 pb-safe`, ensuring zero content clipping behind fixed navigation bars.
 
 ---
 
-## 4. Standardized `PageHeader` Partition
+## 4. Mobile Camera Controls & Scanning UX
+
+In the Live Attendance and Scanning view (`LiveAttendance.tsx`):
+- **Camera Device Switcher**: Supports switching between front selfie cameras (`facingMode: "user"`) and high-resolution rear lenses (`facingMode: "environment"`).
+- **Mirror Preview Toggle**: Allows users to flip the live camera preview horizontally for natural mirror alignment.
+- **Flash / Torch Control**: Toggles hardware flash on supported mobile camera sensors.
+- **Stacked Recognition Result Cards**:
+  - Live face recognition bounding boxes and identification cards stack vertically into thumb-scrollable cards on mobile viewports rather than side-by-side grids.
+  - Matches display subject photo, confidence percentage badge, timestamp, and instant duplicate warning pills.
+
+---
+
+## 5. Window View Modes & Fullscreen Kiosks
+
+SmartAttend includes a built-in `ViewModeContext` allowing users and operators to toggle between display density modes:
+
+- **Contained Mode (`max-w-7xl mx-auto`)**: Balanced reading width with generous margins for standard administrative workflows.
+- **Fit Screen Mode (`max-w-none`)**: Fluid edge-to-edge layout utilizing 100% of the display viewport, ideal for wide data tables, 14-day heatmaps, and multi-camera feeds.
+- **Fullscreen Kiosk Toggle**: Directly interfaces with the HTML5 Fullscreen API (`document.documentElement.requestFullscreen()`), turning standard tablets and touchscreen laptops into dedicated attendance terminals.
+
+---
+
+## 6. Emil Kowalski Animation Framework & Micro-Interactions
+
+SmartAttend integrates modern animation design principles inspired by Emil Kowalski:
+- **Tactile Active Press**: Interactive buttons, cards, and select controls respond with subtle physical depress animations (`active:scale-[0.98]` or `active:scale-95`).
+- **Laser Scanner Line**: Active camera viewports display a glowing animated green laser bar sweeping vertically across live video feeds to indicate neural inference.
+- **GSAP ScrollTrigger Batch Animations**: Attendance reports and heatmap cards animate sequentially using GSAP timelines with staggered fades and transforms.
+- **ContextSafe Match Flashes**: Successfully identified subjects trigger a brief emerald border pulse and confirmation chime.
+
+---
+
+## 7. Performance & Real User Monitoring
+
+- **Vercel Web Analytics (`@vercel/analytics`)**: Tracks real-time page views, visitor engagement, and feature adoption without compromising student privacy.
+- **Vercel Speed Insights (`@vercel/speed-insights`)**: Monitors Core Web Vitals (LCP, FID/INP, CLS) across client devices to guarantee sub-second rendering.
+
+---
+
+## 8. Standardized `PageHeader` Partition
 
 All application pages utilize the standardized `PageHeader` component:
 ```tsx

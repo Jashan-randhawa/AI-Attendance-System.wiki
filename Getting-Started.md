@@ -9,7 +9,7 @@ This guide walks you through setting up and running **SmartAttend** on your loca
 Ensure your system meets the following software requirements:
 
 1. **Python 3.11+** (Python 3.11 or 3.12 recommended for InsightFace ONNX compatibility).
-2. **Node.js 18+** & `npm` (For the React 18 + Vite client).
+2. **Node.js 18+** & `npm` (For the React 18 frontend and npm workspaces).
 3. **MongoDB**:
    - A free cloud cluster on [MongoDB Atlas](https://www.mongodb.com/atlas) (Recommended)
    - Or a local MongoDB instance running at `mongodb://localhost:27017`.
@@ -17,16 +17,36 @@ Ensure your system meets the following software requirements:
 
 ---
 
-## 📥 1. Clone the Repository
+## 📥 1. Clone the Repository & Monorepo Setup
 
 ```bash
 git clone https://github.com/Jashan-randhawa/AI-Attendance-System.git
 cd AI-Attendance-System
+
+# Install root npm workspace dependencies:
+npm install
 ```
 
 ---
 
-## 🐍 2. Backend Server Setup (`backend/`)
+## 📦 2. Test Reusable Modular Packages
+
+SmartAttend uses npm workspaces to manage decoupled packages (`@jashan-randhawa/*`). You can verify all unit tests and run example scripts immediately:
+
+```bash
+# Run unit tests across all 5 TypeScript packages:
+npm test
+
+# Run the biometric matching & quality gate demo:
+node examples/matching-and-quality-demo.js
+
+# Run the client SDK integration demo:
+node examples/client-sdk-demo.js
+```
+
+---
+
+## 🐍 3. Backend Server Setup (`backend/`)
 
 ### Step 1: Create and Activate Virtual Environment
 
@@ -79,13 +99,14 @@ SIMILARITY_THRESHOLD=0.60
 DETECTION_SIZE=640
 ```
 
-### Step 4: Seed Initial Accounts
+### Step 4: Seed Initial Accounts (Automatic & Manual)
 
-Run the account provisioning script to create default Administrator and Operator users:
-```bash
-python scripts/create_user.py --username admin --password "admin123" --role admin
-python scripts/create_user.py --username operator --password "operator123" --role operator
-```
+- **Automatic**: When the FastAPI server boots up, it automatically seeds default `admin` and `operator` credentials if the `users` collection is empty.
+- **Manual Provisioning**:
+  ```bash
+  python scripts/create_user.py --username admin --password "admin123" --role admin
+  python scripts/create_user.py --username operator --password "operator123" --role operator
+  ```
 
 ### Step 5: Start the FastAPI Backend Server
 
@@ -98,7 +119,7 @@ uvicorn main:app --reload --port 8000
 
 ---
 
-## 💻 3. Frontend Client Setup (`frontend/`)
+## 💻 4. Frontend Client Setup (`frontend/`)
 
 Open a new terminal window:
 
